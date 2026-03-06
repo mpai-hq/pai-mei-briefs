@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pai Mei — Market Briefs</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --card: #141720;
+      --border: #1e2330;
+      --accent: #e8a020;
+      --accent2: #4a9eff;
+      --green: #3fcf6e;
+      --red: #f05252;
+      --text: #e2e6f0;
+      --muted: #7a8099;
+      --tag-bg: #1e2330;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      padding: 24px 16px 60px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    header .dragon { font-size: 22px; }
+    .brief-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+    }
+    .brief-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .brief-type {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #000;
+    }
+    .brief-type.intraday { background: var(--accent2); color: #000; }
+    .brief-type.eod { background: var(--green); color: #000; }
+    .brief-time {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .brief-section {
+      margin-bottom: 12px;
+    }
+    .brief-section h3 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .brief-section p, .brief-section li {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .brief-section ul { padding-left: 18px; }
+    .thesis {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #0d1520;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      color: var(--accent);
+      font-style: italic;
+    }
+    .thesis strong { font-style: normal; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 4px; color: var(--muted); }
+    .ticker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 6px 0;
+    }
+    .ticker {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .ticker .val { color: var(--green); }
+    .ticker .val.down { color: var(--red); }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 60px 0;
+      font-size: 14px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pai Mei — Market Briefs</h1>
+    <span class="dragon">🐉</span>
+  </header>
+
+  <div id="briefs-container">
+    <!-- Briefs injected here by publish script -->
+    <div class="empty">No briefs yet. Check back after the morning session.</div>
+  </div>
+
+  <footer>Updated by Pai Mei · <span id="last-updated">—</span></footer>
+
+  <script>
+    // Load briefs from briefs.json if available
+    fetch('briefs.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        if (!data || !data.briefs || data.briefs.length === 0) return;
+        const container = document.getElementById('briefs-container');
+        container.innerHTML = '';
+        document.getElementById('last-updated').textContent = data.updated || '';
+        data.briefs.forEach(b => {
+          container.innerHTML += renderBrief(b);
+        });
+      })
+      .catch(() => {}); // silently fail if no json yet
+
+    function renderBrief(b) {
+      const typeClass = b.type === 'morning' ? '' : b.type === 'intraday' ? 'intraday' : 'eod';
+      const typeLabel = b.type === 'morning' ? 'Morning Brief' : b.type === 'intraday' ? 'Intraday Update' : 'End of Day';
+
+      let sectionsHtml = '';
+      (b.sections || []).forEach(s => {
+        const content = Array.isArray(s.content)
+          ? '<ul>' + s.content.map(i => `<li>${i}</li>`).join('') + '</ul>'
+          : `<p>${s.content}</p>`;
+        sectionsHtml += `<div class="brief-section"><h3>${s.title}</h3>${content}</div>`;
+      });
+
+      let tickersHtml = '';
+      if (b.tickers && b.tickers.length) {
+        tickersHtml = '<div class="brief-section"><h3>Markets</h3><div class="ticker-row">';
+        b.tickers.forEach(t => {
+          const cls = t.change && t.change.startsWith('-') ? 'down' : '';
+          tickersHtml += `<div class="ticker">${t.symbol} <span class="val ${cls}">${t.value}${t.change ? ' (' + t.change + ')' : ''}</span></div>`;
+        });
+        tickersHtml += '</div></div>';
+      }
+
+      const thesisHtml = b.thesis
+        ? `<div class="thesis"><strong>🧠 Pai Mei's Thesis</strong>${b.thesis}</div>` : '';
+
+      return `
+        <div class="brief-card">
+          <div class="brief-meta">
+            <span class="brief-type ${typeClass}">${typeLabel}</span>
+            <span class="brief-time">${b.time || ''}</span>
+          </div>
+          ${tickersHtml}
+          ${sectionsHtml}
+          ${thesisHtml}
+        </div>`;
+    }
+  </script>
+</body>
+</html>

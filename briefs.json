@@ -1,0 +1,42 @@
+{
+  "updated": "2026-03-06 01:11 ET",
+  "briefs": [
+    {
+      "type": "morning",
+      "time": "Thu Mar 5, 2026 — 7:00 AM ET",
+      "tickers": [
+        { "symbol": "S&P", "value": "5,667", "change": "-0.8%" },
+        { "symbol": "QQQ", "value": "608.91", "change": "+0.2%" },
+        { "symbol": "VIX", "value": "24.67", "change": "+3.1%" },
+        { "symbol": "10Y", "value": "4.31%", "change": "" },
+        { "symbol": "Brent", "value": "$71.40", "change": "-1.2%" }
+      ],
+      "sections": [
+        {
+          "title": "🌍 World",
+          "content": [
+            "US tariff escalation continues — Canada/Mexico 25% tariffs in effect, markets pricing uncertainty",
+            "EU weighing retaliatory measures on US goods; diplomatic tension elevated",
+            "China export controls on rare earths in focus — tech sector watching closely"
+          ]
+        },
+        {
+          "title": "📈 Markets",
+          "content": [
+            "QQQ below $607 threshold — bearish signal per active levels",
+            "VIX elevated at 24.67 — risk-off posture, options premium expensive",
+            "Bonds bid, 10Y at 4.31% — flight to safety visible"
+          ]
+        },
+        {
+          "title": "🤖 Tech / AI",
+          "content": [
+            "NVDA pulling back with broader tech — watch $900 as near-term support",
+            "No major AI announcements overnight"
+          ]
+        }
+      ],
+      "thesis": "Bearish session bias — ES printing lower highs, VIX elevated, tariff noise unresolved. Trade smaller, wait for confirmation at key levels before directional lean."
+    }
+  ]
+}
